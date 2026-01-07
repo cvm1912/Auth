@@ -102,4 +102,64 @@ const loginUser = async (req,res) =>{
 }
 
 
-module.exports = {registerUser, loginUser}
+const changePassword = async(req,res)=>{
+    try{
+        const userId = req.userInfo.userId;
+        if(!userId)
+        {
+            return res.status(400).json({
+                success: false,
+                message:"userId is required"
+            })
+        }
+
+        const {oldPassword, newPassowrd} = req.body;
+        if(!oldPassword || !newPassowrd)
+        {
+            return res.status(400).json({
+                success: false,
+                message:"oldPassword and newPassowrd are required"
+            })
+        }
+        
+        // check userExist or not 
+        const existinguser = await Auth.findById(userId);
+        if(!existinguser)
+        {
+            return res.status(400).json({
+                success: false,
+                message:"User does not exist"
+            })
+        }
+
+
+        // compare password 
+        const isPasswordMatch = await bcrypt.compare(oldPassword, existinguser.password);
+        if(!isPasswordMatch)
+        {
+            return res.status(400).json({
+                success: false,
+                message:"Invalid credentials, password doesn't match"
+            })
+        }
+
+        // hash the new password 
+        const salt = await bcrypt.genSalt(10);
+        const hashNewPassword = await bcrypt.hash(newPassowrd, salt);
+
+        // update password 
+        existinguser.password = hashNewPassword;
+        const updatedUser = await existinguser.save();
+
+        return res.status(200).json({
+            success: true,
+            message:"Password changed successfully",
+            user: updatedUser
+        });
+    }catch(err)
+    {
+        console.log("Error in change password", err);
+    }
+}
+
+module.exports = {registerUser, loginUser, changePassword}
