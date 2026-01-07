@@ -4,7 +4,7 @@ const authRoutes = require('./Routes/auth.routes.js');
 const connectToDB = require('./Database/db.js')
 const homeRoutes = require('./Routes/home.routes.js');
 const adminRoutes = require('./Routes/admin.routes.js');
-
+const imageRoutes = require('./Routes/image.routes');
 const app = express();
 app.use(express.json());
 connectToDB();
@@ -19,6 +19,7 @@ app.get('/',(req,res)=>{
 app.use('/api/auth', authRoutes )
 app.use('/api/home', homeRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/image', imageRoutes)
 
 
 app.listen(PORT ,()=>{
